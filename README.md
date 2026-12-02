@@ -77,6 +77,11 @@ bash run.sh 01 raw-signal --fourier
 ```
 
 La frequenza è espressa in GHz (campionamento a 1 ns); l'ampiezza rappresentata è la somma degli spettri dei singoli eventi.
+Con `--reconstruct --frequency-range MIN_GHZ MAX_GHZ` ricostruisce i primi 10 segnali usando solo i bin di frequenza nell'intervallo inclusivo e salva in `results/runXX_raw_signal_reconstructed_MIN-MAXGHz.root` (con i limiti sostituiti dai valori selezionati) un TTree `reconstructed_signals` con i branch `event`, `original_raw_signal` e `reconstructed_raw_signal`, oltre a una canvas `reconstruction_entry_00`–`reconstruction_entry_09` per ciascun evento processato, con i due segnali sovrapposti. L'opzione `--output` consente di specificare un altro file ROOT:
+
+```sh
+bash run.sh 01 raw-signal --reconstruct --frequency-range 0.1 0.5
+```
 
 ## Configurazione
 
