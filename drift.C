@@ -395,7 +395,7 @@ int main(int argc, char* argv[]) {
   // gas2.EnablePenningTransfer();
 
   // Load gas file with diffusion information (pre-calculated with Magboltz)
-  if (!gas.LoadGasFile("/home/student/Software/GARFIELDPP_with_GEANT4_from_source_20260510/Examples/DriftDune/gas_files/ar_90.0_co2_10.0_ovP_3.00_B_0.0_angle_0.0_E_1e0_1e6_ne20.gas")) {
+  if (!gas.LoadGasFile("/home/student/Software/GARFIELDPP_with_GEANT4_from_source_20260510/Examples/DriftDune/gas_files/ar_90.0_co2_10.0_ovP_5.00_B_0.0_angle_0.0_E_1e0_1e6_ne20.gas")) {
       std::cerr << "Error: Could not load gas file. Ensure it exists." << std::endl;
       return 1;
   }
