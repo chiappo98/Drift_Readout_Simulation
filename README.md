@@ -19,12 +19,22 @@ Da Linux o WSL, con Garfield++ e ROOT configurati:
 bash setup.sh
 bash run.sh 01 generategas
 bash run.sh 01 simulation
+bash run.sh 01 reprocess 02
 bash run.sh 01 analysis
 bash run.sh 01 waveform --event 0
 bash run.sh 01 raw-signal --event 0
 ```
 
 `setup.sh` crea le directory necessarie; `run.sh` lo richiama automaticamente. Il numero del run è obbligatorio e viene usato nei nomi `results/runXX.*`. Se si rilancia un numero già presente, i file corrispondenti vengono spostati in una sottocartella datata di `results/backup` prima della simulazione. La modalità `generategas` configura CMake, compila il target `generateGas` e lo esegue per produrre i file `.gas` richiesti. La modalità `simulation` configura CMake, compila `drift` e lo avvia. Per passare JSON personalizzati: `bash run.sh 01 simulation config/config.json config/simulation.json`.
+
+La modalità `reprocess` ricompila ed esegue `reprocess.C` specificando il run sorgente e il nuovo numero da assegnare ai file prodotti. Usa `config/config.json` oppure un file di configurazione passato come argomento:
+
+```sh
+bash run.sh 01 reprocess 02
+bash run.sh 01 reprocess 02 config/config.json
+```
+
+Il reprocessing richiede `results/runXX.root`, `results/runXX_waveform.root` e `results/runXX_configurations.txt` del run sorgente. Usa il branch `waveform` già salvato, quindi non rimodella i segnali e non applica i nuovi valori di `shaper`, `shaping_time_ns` o `gain_mV/fC`. Ricalcola `q_peak`, `t_peak`, `t_rise` e `t_fall` con la stessa scansione campione-per-campione di `drift.C`, aggiornando saturazione e soglie dai parametri correnti. Shaper e guadagno originali sono letti dalla configurazione sorgente per convertire correttamente soglie e saturazione. Crea `results/runYY.root` e `results/runYY_configurations.txt`, lasciando invariati i file del run sorgente; il numero di destinazione deve essere diverso e i file di destinazione non devono già esistere.
 
 Ogni simulazione salva in `results/runXX_configurations.txt` il contenuto dei due JSON effettivamente utilizzati (`config.json` e `simulation.json`), con intestazioni che li distinguono.
 
