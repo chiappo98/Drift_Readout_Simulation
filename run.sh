@@ -5,7 +5,7 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${BUILD_DIR:-$ROOT_DIR/build}"
 
 if (($# == 0)) || [[ ! "$1" =~ ^[0-9]+$ ]]; then
-  echo "Usage: $0 <run_number> [simulation|reprocess|analysis|waveform|raw-signal|generategas] [config.json [simulation.json]]" >&2
+  echo "Usage: $0 <run_number> [simulation|reprocess|analysis|waveform|raw-signal|generategas|mergegas] [config.json [simulation.json]]" >&2
   exit 2
 fi
 
@@ -144,8 +144,21 @@ case "$MODE" in
     cmake --build "$BUILD_DIR" --target generateGas
     (cd "$BUILD_DIR" && ./generateGas)
     ;;
+  mergegas)
+    if (($# > 1)); then
+      echo "Usage: $0 <run_number> mergegas [gas_directory]" >&2
+      exit 2
+    fi
+    gas_directory="$ROOT_DIR/gas_files"
+    if (($# == 1)); then
+      gas_directory="$(resolve_config_path "$1")"
+    fi
+    cmake -S "$ROOT_DIR" -B "$BUILD_DIR"
+    cmake --build "$BUILD_DIR" --target mergeGas
+    (cd "$BUILD_DIR" && ./mergeGas "$gas_directory")
+    ;;
   *)
-    echo "Usage: $0 <run_number> [simulation|reprocess|analysis|waveform|raw-signal|generategas] [config.json [simulation.json]]" >&2
+    echo "Usage: $0 <run_number> [simulation|reprocess|analysis|waveform|raw-signal|generategas|mergegas] [config.json [simulation.json]]" >&2
     exit 2
     ;;
 esac

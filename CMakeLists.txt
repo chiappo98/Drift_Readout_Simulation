@@ -1,6 +1,10 @@
 # Use the code in this section for standalone projects
 cmake_minimum_required(VERSION 3.12 FATAL_ERROR)
 project(drift)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 if(NOT TARGET Garfield::Garfield)
   find_package(Garfield REQUIRED)
 endif()
@@ -21,6 +25,9 @@ configure_file(config/simulation.json "${CMAKE_CURRENT_BINARY_DIR}/config/simula
 
 add_executable(generateGas generateGas.C)
 target_link_libraries(generateGas Garfield::Garfield)
+
+add_executable(mergeGas mergeGas.C)
+target_link_libraries(mergeGas Garfield::Garfield)
 
 # add_executable(Fieldlines fieldlines.C)
 # target_link_libraries(Fieldlines Garfield::Garfield)

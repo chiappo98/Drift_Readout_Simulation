@@ -18,6 +18,7 @@ Da Linux o WSL, con Garfield++ e ROOT configurati:
 ```sh
 bash setup.sh
 bash run.sh 01 generategas
+bash run.sh 01 mergegas
 bash run.sh 01 simulation
 bash run.sh 01 reprocess 02
 bash run.sh 01 analysis
@@ -25,7 +26,7 @@ bash run.sh 01 waveform --event 0
 bash run.sh 01 raw-signal --event 0
 ```
 
-`setup.sh` crea le directory necessarie; `run.sh` lo richiama automaticamente. Il numero del run è obbligatorio e viene usato nei nomi `results/runXX.*`. Se si rilancia un numero già presente, i file corrispondenti vengono spostati in una sottocartella datata di `results/backup` prima della simulazione. La modalità `generategas` configura CMake, compila il target `generateGas` e lo esegue per produrre i file `.gas` richiesti. La modalità `simulation` configura CMake, compila `drift` e lo avvia. Per passare JSON personalizzati: `bash run.sh 01 simulation config/config.json config/simulation.json`.
+`setup.sh` crea le directory necessarie; `run.sh` lo richiama automaticamente. Il numero del run è obbligatorio e viene usato nei nomi `results/runXX.*`. Se si rilancia un numero già presente, i file corrispondenti vengono spostati in una sottocartella datata di `results/backup` prima della simulazione. La modalità `generategas` configura CMake, compila il target `generateGas` e lo esegue per produrre i file `.gas` richiesti. La modalità `mergegas` configura CMake, compila il target `mergeGas` e unisce i due file sorgente nella directory `./gas_files`, oppure in una directory passata come argomento. La modalità `simulation` configura CMake, compila `drift` e lo avvia. Per passare JSON personalizzati: `bash run.sh 01 simulation config/config.json config/simulation.json`.
 
 La modalità `reprocess` ricompila ed esegue `reprocess.C` specificando il run sorgente e il nuovo numero da assegnare ai file prodotti. Usa `config/config.json` oppure un file di configurazione passato come argomento:
 
@@ -113,3 +114,26 @@ root -l -q 'utils/simulate_shaper3_square_pulse.C(25.0, 2.0, 50.0)'
 ```
 
 I percorsi dei file `.gas` e delle mobilità ioniche in `drift.C` devono essere disponibili e, se necessario, adattati all'ambiente locale.
+
+La modalità `generategas` produce i file `.gas` nella directory `./gas_files`. La modalità `mergegas` configura CMake, compila il target `mergeGas` ed esegue il merge dei due file sorgente:
+
+```sh
+bash run.sh 01 mergegas
+bash run.sh 01 mergegas /percorso/alla/directory/gas
+```
+
+Il primo comando usa `./gas_files`; il secondo usa una directory personalizzata. CMake può compilare direttamente il target con:
+
+```sh
+cmake -S . -B build
+cmake --build build --target mergeGas
+./build/mergeGas ./gas_files
+```
+
+In alternativa, è possibile utilizzare la macro ROOT direttamente:
+
+```sh
+root -l -q mergeGas.C
+```
+
+La directory deve esistere e contenere entrambi i file sorgente. `mergeGas.C` stampa un errore su `stderr` e termina con codice `1` se la directory o uno dei file sorgente manca; non esegue il merge in questi casi.
