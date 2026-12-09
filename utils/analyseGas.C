@@ -172,9 +172,11 @@ void analyseGas() {
   // Aggiungi o rimuovi righe liberamente. Ogni riga contiene:
   // {nome file, testo legenda, colore ROOT}.
   const std::vector<GasMixture> mixtures = {
-      {"ar_co2_90_10.gas", "Ar-CO_{2} 90-10", kAzure + 2},
-      {"ar_90.0_co2_10.0_ovP_3.00_B_0.0_angle_0.0_E_1e0_1e6.gas", "Ar-CO_{2} 90-10 ale", kOrange + 7},
-      // {"ar_co2_70_30.gas", "Ar-CO_{2} 70-30", kViolet + 1}
+      {"ar_90.0_co2_10.0_ovP_0.00_B_0.0_angle_0.0_E_1e0_1e6.gas", "Ar-CO_{2} 90-10 ovp 0", kAzure + 2},
+      {"ar_90.0_co2_10.0_ovP_3.00_B_0.0_angle_0.0_E_1e0_1e6.gas", "Ar-CO_{2} 90-10 ovp 3 (ale)", kOrange + 7},
+      {"ar_90.0_co2_10.0_ovP_5.00_B_0.0_angle_0.0_E_1e0_1e6_ne20.gas", "Ar-CO_{2} 90-10 ovp 5 (ne20)", kViolet + 1},
+      {"ar_90.0_co2_10.0_ovP_5.00_B_0.0_angle_0.0_E_1e0_1e6_ne30.gas", "Ar-CO_{2} 90-10 ovp 5 (ne30)", kGreen + 1},
+      {"ar_90.0_co2_10.0_h2o0.0_ovP_5.00_B_0.0_angle_0.0_E_1e0_1e4.gas", "Ar-CO_{2} 90-10 ovp 5 merged", kRed + 1}
     };
 
   const std::string gasDirectory = "gas_files";
