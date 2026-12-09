@@ -5,7 +5,7 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${BUILD_DIR:-$ROOT_DIR/build}"
 
 if (($# == 0)) || [[ ! "$1" =~ ^[0-9]+$ ]]; then
-  echo "Usage: $0 <run_number> [simulation|analysis|waveform|raw-signal|generategas] [config.json [simulation.json]]" >&2
+  echo "Usage: $0 <run_number> [simulation|reprocess|analysis|waveform|raw-signal|generategas] [config.json [simulation.json]]" >&2
   exit 2
 fi
 
@@ -60,6 +60,26 @@ backup_previous_run() {
 }
 
 case "$MODE" in
+  reprocess)
+    if (($# < 1 || $# > 2)) || [[ ! "$1" =~ ^[0-9]+$ ]]; then
+      echo "Usage: $0 <source_run> reprocess <new_run> [config.json]" >&2
+      exit 2
+    fi
+    NEW_RUN_NUMBER="$1"
+    shift
+    if [[ ! "$NEW_RUN_NUMBER" =~ ^[0-9]+$ ]] || [[ "$RUN_NUMBER" == "$NEW_RUN_NUMBER" ]]; then
+      echo "Source and new run numbers must be numeric and different." >&2
+      exit 2
+    fi
+    if (($# > 0)); then
+      config_path="$(resolve_config_path "$1")"
+    else
+      config_path="$ROOT_DIR/config/config.json"
+    fi
+    cmake -S "$ROOT_DIR" -B "$BUILD_DIR"
+    cmake --build "$BUILD_DIR" --target reprocess
+    (cd "$BUILD_DIR" && ./reprocess "$RUN_NUMBER" "$NEW_RUN_NUMBER" "$config_path" "$ROOT_DIR/results")
+    ;;
   simulation)
     if (($# > 3)); then
       echo "Usage: $0 <run_number> simulation [config.json [simulation.json]]" >&2
@@ -125,7 +145,7 @@ case "$MODE" in
     (cd "$BUILD_DIR" && ./generateGas)
     ;;
   *)
-    echo "Usage: $0 <run_number> [simulation|analysis|waveform|raw-signal|generategas] [config.json [simulation.json]]" >&2
+    echo "Usage: $0 <run_number> [simulation|reprocess|analysis|waveform|raw-signal|generategas] [config.json [simulation.json]]" >&2
     exit 2
     ;;
 esac

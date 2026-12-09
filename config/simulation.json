@@ -12,6 +12,7 @@
     "print_cumulative": false,
     "plot_signals": false,
     "save_waveforms": true,
-    "save_raw_signals": true
+    "save_raw_signals": true,
+    "deltaRay": true
   }
 }

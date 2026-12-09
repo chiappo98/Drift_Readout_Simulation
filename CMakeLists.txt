@@ -12,6 +12,9 @@ find_package(nlohmann_json 3.2.0 CONFIG REQUIRED)
 add_executable(drift drift.C)
 target_link_libraries(drift Garfield::Garfield ROOT::ROOTDataFrame nlohmann_json::nlohmann_json ${ROOT_LIBRARIES})
 
+add_executable(reprocess reprocess.C)
+target_link_libraries(reprocess ROOT::ROOTDataFrame nlohmann_json::nlohmann_json ${ROOT_LIBRARIES})
+
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/config")
 configure_file(config/config.json "${CMAKE_CURRENT_BINARY_DIR}/config/config.json" COPYONLY)
 configure_file(config/simulation.json "${CMAKE_CURRENT_BINARY_DIR}/config/simulation.json" COPYONLY)

@@ -77,6 +77,7 @@ struct SignalInductionConfig {
   bool plotSignals;
   bool saveWaveforms;
   bool saveRawSignals;
+  bool deltaRay;
 };
 
 struct SimulationFlags {
@@ -185,7 +186,9 @@ SimulationFlags readSimulationFlags(const std::string& configPath) {
       !config["signalInduction"].contains("save_waveforms") ||
       !config["signalInduction"]["save_waveforms"].is_boolean() ||
       !config["signalInduction"].contains("save_raw_signals") ||
-      !config["signalInduction"]["save_raw_signals"].is_boolean()) {
+      !config["signalInduction"]["save_raw_signals"].is_boolean() ||
+      (config["signalInduction"].contains("deltaRay") &&
+       !config["signalInduction"]["deltaRay"].is_boolean())) {
     throw std::runtime_error(
         "Simulation config must define the five mode flags and all signalInduction settings with the expected types.");
   }
@@ -198,7 +201,8 @@ SimulationFlags readSimulationFlags(const std::string& configPath) {
       config["signalInduction"]["print_cumulative"].get<bool>(),
       config["signalInduction"]["plot_signals"].get<bool>(),
       config["signalInduction"]["save_waveforms"].get<bool>(),
-      config["signalInduction"]["save_raw_signals"].get<bool>()};
+      config["signalInduction"]["save_raw_signals"].get<bool>(),
+      config["signalInduction"].value("deltaRay", true)};
     if (signalInduction.numberOfEvents < 1 || signalInduction.yMin < 0.0 ||
       signalInduction.yMin > 1.0 || signalInduction.yMax < 0.0 ||
       signalInduction.yMax > 1.0 || signalInduction.yMin > signalInduction.yMax) {
@@ -395,7 +399,7 @@ int main(int argc, char* argv[]) {
   // gas2.EnablePenningTransfer();
 
   // Load gas file with diffusion information (pre-calculated with Magboltz)
-  if (!gas.LoadGasFile("/home/student/Software/GARFIELDPP_with_GEANT4_from_source_20260510/Examples/DriftDune/gas_files/ar_90.0_co2_10.0_ovP_5.00_B_0.0_angle_0.0_E_1e0_1e6_ne20.gas")) {
+  if (!gas.LoadGasFile("/home/student/Software/GARFIELDPP_with_GEANT4_from_source_20260510/Examples/DriftDune/gas_files/ar_90.0_co2_10.0_ovP_5.00_B_0.0_angle_0.0_E_1e0_1e6_ne30.gas")) {
       std::cerr << "Error: Could not load gas file. Ensure it exists." << std::endl;
       return 1;
   }
@@ -966,8 +970,11 @@ int main(int argc, char* argv[]) {
     // Connect plotting to both track and drift objects
     track_ind->EnablePlotting(driftView_rkf);
     drift_ind->EnablePlotting(driftView_rkf);
+    
+    if (!simulationFlags.signalInduction.deltaRay) {
+      track_ind->DisableDeltaElectronTransport();
+    }
 
-    //track_ind->DisableDeltaElectronTransport();  
     //track_ind->EnableCoulombScattering();
 
     std::random_device randomSeed;
