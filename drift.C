@@ -579,9 +579,27 @@ int main(int argc, char* argv[]) {
     TH2D* h_v = new TH2D("h_v", "Drift Velocity", np_x, -cell_t/2, cell_t/2, np_y, -cell_w/2, cell_w/2);
     TH2D* h_gain = new TH2D("h_gain", "Multiplication Factor", np_x, -cell_t/2, cell_t/2, np_y, -cell_w/2, cell_w/2);
     TH2D* h_loss = new TH2D("h_loss", "Attachment Loss", np_x, -cell_t/2, cell_t/2, np_y, -cell_w/2, cell_w/2);
+    TH2D* h_diffusion_l = new TH2D(
+        "h_diffusion_l", "Longitudinal Electron Diffusion", np_x,
+        -cell_t / 2, cell_t / 2, np_y, -cell_w / 2, cell_w / 2);
+    TH2D* h_diffusion_t = new TH2D(
+        "h_diffusion_t", "Transverse Electron Diffusion", np_x,
+        -cell_t / 2, cell_t / 2, np_y, -cell_w / 2, cell_w / 2);
+    TH2D* h_townsend = new TH2D(
+        "h_townsend", "Electron Townsend Coefficient", np_x,
+        -cell_t / 2, cell_t / 2, np_y, -cell_w / 2, cell_w / 2);
+    TH2D* h_attachment = new TH2D(
+        "h_attachment", "Electron Attachment Coefficient", np_x,
+        -cell_t / 2, cell_t / 2, np_y, -cell_w / 2, cell_w / 2);
     TH2D* h_drift_time = new TH2D("h_drift_time", "Drift Time", np_x, -cell_t/2, cell_t/2, np_y, -cell_w/2, cell_w/2);
     TH2D* h_drift_time_sigma = new TH2D("h_drift_time_sigma", "Arrival Time Spread", np_x, -cell_t/2, cell_t/2, np_y, -cell_w/2, cell_w/2);
     TH2D* h_path_len = new TH2D("h_path_len", "Path Length", np_x, -cell_t/2, cell_t/2, np_y, -cell_w/2, cell_w/2);
+    for (TH2D* histogram : {h_diffusion_l, h_diffusion_t, h_townsend,
+                            h_attachment}) {
+      histogram->SetStats(false);
+      histogram->GetXaxis()->SetTitle("x [cm]");
+      histogram->GetYaxis()->SetTitle("y [cm]");
+    }
 
     std::cout << "checkpoint 2" << std::endl;
 
@@ -604,6 +622,29 @@ int main(int argc, char* argv[]) {
                               drift_v[2]);
         v_mag = 1e4*std::sqrt(drift_v[0]*drift_v[0]+drift_v[1]*drift_v[1]+drift_v[2]*drift_v[2]);
         h_v->SetBinContent(cx + 1, cy + 1, v_mag);
+
+        double dl = 0., dt = 0.;
+        if (med->ElectronDiffusion(e_field[0], e_field[1], e_field[2],
+                                   b_field[0], b_field[1], b_field[2], dl, dt)) {
+          if (std::isfinite(dl)) {
+            h_diffusion_l->SetBinContent(cx + 1, cy + 1, dl);
+          }
+          if (std::isfinite(dt)) {
+            h_diffusion_t->SetBinContent(cx + 1, cy + 1, dt);
+          }
+        }
+        double alpha = 0.;
+        if (med->ElectronTownsend(e_field[0], e_field[1], e_field[2],
+                                  b_field[0], b_field[1], b_field[2], alpha) &&
+            std::isfinite(alpha)) {
+          h_townsend->SetBinContent(cx + 1, cy + 1, alpha);
+        }
+        double eta = 0.;
+        if (med->ElectronAttachment(e_field[0], e_field[1], e_field[2],
+                                    b_field[0], b_field[1], b_field[2], eta) &&
+            std::isfinite(eta)) {
+          h_attachment->SetBinContent(cx + 1, cy + 1, eta);
+        }
 
         drift.DriftElectron(xp, yp, zp, 0.);   //THIS step takes a long time, disable if unnecessary
         path_len = drift.GetPathLength();
@@ -630,6 +671,27 @@ int main(int argc, char* argv[]) {
     h_v->GetYaxis()->SetTitle("y (cm)");
     c_v->SetRealAspectRatio();
 
+    TCanvas* c_diffusion =
+        new TCanvas("c_diffusion", "Electron Diffusion Map", 1400, 700);
+    c_diffusion->Divide(2, 1);
+    c_diffusion->cd(1);
+    h_diffusion_l->GetZaxis()->SetTitle("D_{L} [cm^{1/2}]");
+    h_diffusion_l->Draw("COLZ");
+    c_diffusion->cd(2);
+    h_diffusion_t->GetZaxis()->SetTitle("D_{T} [cm^{1/2}]");
+    h_diffusion_t->Draw("COLZ");
+
+    TCanvas* c_townsend =
+        new TCanvas("c_townsend", "Electron Townsend Coefficient Map", 700, 800);
+    h_townsend->GetZaxis()->SetTitle("#alpha [cm^{-1}]");
+    h_townsend->Draw("COLZ");
+
+    TCanvas* c_attachment =
+        new TCanvas("c_attachment", "Electron Attachment Coefficient Map",
+                    700, 800);
+    h_attachment->GetZaxis()->SetTitle("#eta [cm^{-1}]");
+    h_attachment->Draw("COLZ");
+
     // Output File Path
     //const std::string outFilePath = "../plot/mylar/0.7w-0.6h_1550m-1950f_noComsol.root";
     // const std::string outFilePath = "../plot/mesh/0.7w-0.6h_1550m-1950f_0.2p-0.05d.root";
@@ -640,9 +702,16 @@ int main(int argc, char* argv[]) {
     cf11->Write();
     cf2->Write();
     c_v->Write();
+    c_diffusion->Write();
+    c_townsend->Write();
+    c_attachment->Write();
     h_v->Write();
     h_gain->Write();
     h_loss->Write();
+    h_diffusion_l->Write();
+    h_diffusion_t->Write();
+    h_townsend->Write();
+    h_attachment->Write();
     h_drift_time->Write();
     h_drift_time_sigma->Write();
     h_path_len->Write();
